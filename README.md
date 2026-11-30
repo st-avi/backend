@@ -8,10 +8,11 @@
 ## DB Migration
 ```bash
 # Up
-go run main.go -migrate up
-
+go run main.go -up
 # Down
-go run main.go -migrate down
+go run main.go -down
+# Force
+go run main.go -force {version}
 ```
 
 ## 許可證
