@@ -11,6 +11,7 @@ require (
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/pquerna/otp v1.5.0
 	github.com/rocketlaunchr/anti-disposable-email v1.0.0
+	github.com/wneessen/go-mail v0.8.2
 	golang.org/x/crypto v0.58.0
 )
 

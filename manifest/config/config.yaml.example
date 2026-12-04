@@ -40,3 +40,11 @@ webauthn:
   rpId: ""
   rpDisplayName: ""
   rpOrigins: []
+
+email:
+  host: ""
+  port: 587
+  username: ""
+  password: ""
+  from: ""
+  fromName: "Stavi"
