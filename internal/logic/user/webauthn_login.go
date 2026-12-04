@@ -14,7 +14,7 @@ import (
 
 const passkeyLoginFailedMsg = "Passkey 驗證失敗"
 
-// Discoverable Login，不需先輸入帳號
+// BeginPasskeyLogin 開始 passkey 登入（Discoverable Login，不需先輸入帳號）
 func BeginPasskeyLogin(ctx context.Context) (sessionId string, assertion *protocol.CredentialAssertion, err error) {
 	assertion, session, err := utility.WebAuthn.BeginDiscoverableLogin()
 	if err != nil {

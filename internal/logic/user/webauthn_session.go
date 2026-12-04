@@ -11,7 +11,7 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 )
 
-// 將 begin 階段產生的 challenge 暫存
+// saveWebAuthnSession 將 begin 階段產生的 challenge 暫存
 func saveWebAuthnSession(ctx context.Context, key string, session *webauthn.SessionData) error {
 	data, err := json.Marshal(session)
 	if err != nil {
@@ -24,7 +24,7 @@ func saveWebAuthnSession(ctx context.Context, key string, session *webauthn.Sess
 	return nil
 }
 
-// 取出並刪除 challenge（一次性使用，防止重放）
+// takeWebAuthnSession 取出並刪除 challenge（一次性使用，防止重放）
 func takeWebAuthnSession(ctx context.Context, key string) (*webauthn.SessionData, error) {
 	value, err := g.Redis().GetDel(ctx, key)
 	if err != nil {

@@ -14,7 +14,7 @@ import (
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
-// 取得使用者的所有 passkey 紀錄
+// listPasskeyRows 取得使用者的所有 passkey 紀錄
 func listPasskeyRows(ctx context.Context, userId int) ([]entity.WebauthnCredentials, error) {
 	var rows []entity.WebauthnCredentials
 	cols := dao.WebauthnCredentials.Columns()
@@ -28,12 +28,12 @@ func listPasskeyRows(ctx context.Context, userId int) ([]entity.WebauthnCredenti
 	return rows, nil
 }
 
-// 列出使用者的 passkeys
+// ListPasskeys 列出使用者的 passkeys
 func ListPasskeys(ctx context.Context, userId int) ([]entity.WebauthnCredentials, error) {
 	return listPasskeyRows(ctx, userId)
 }
 
-// 整理使用者輸入的名稱，空白時使用預設名稱
+// normalizePasskeyName 整理使用者輸入的名稱，空白時使用預設名稱
 func normalizePasskeyName(name string) string {
 	name = strings.TrimSpace(name)
 	if name == "" {
@@ -42,7 +42,7 @@ func normalizePasskeyName(name string) string {
 	return name
 }
 
-// 新增 passkey 紀錄
+// savePasskey 新增 passkey 紀錄
 func savePasskey(ctx context.Context, userId int, credential *webauthn.Credential, name string) error {
 	_, err := dao.WebauthnCredentials.Ctx(ctx).Data(CredentialToDo(userId, credential, normalizePasskeyName(name))).Insert()
 	if err != nil {
@@ -51,7 +51,7 @@ func savePasskey(ctx context.Context, userId int, credential *webauthn.Credentia
 	return nil
 }
 
-// 登入成功後更新簽章計數、旗標與最後使用時間
+// updatePasskeyAfterLogin 登入成功後更新簽章計數、旗標與最後使用時間
 func updatePasskeyAfterLogin(ctx context.Context, credential *webauthn.Credential) error {
 	cols := dao.WebauthnCredentials.Columns()
 	_, err := dao.WebauthnCredentials.Ctx(ctx).
@@ -68,7 +68,7 @@ func updatePasskeyAfterLogin(ctx context.Context, credential *webauthn.Credentia
 	return nil
 }
 
-// 重新命名 passkey，僅能修改自己的
+// RenamePasskey 重新命名 passkey，僅能修改自己的
 func RenamePasskey(ctx context.Context, userId, id int, name string) error {
 	cols := dao.WebauthnCredentials.Columns()
 	result, err := dao.WebauthnCredentials.Ctx(ctx).
@@ -89,7 +89,7 @@ func RenamePasskey(ctx context.Context, userId, id int, name string) error {
 	return nil
 }
 
-// 刪除 passkey，僅能刪除自己的。刪除前確認帳號仍有密碼 + TOTP 可作為備援登入方式
+// DeletePasskey 刪除 passkey，僅能刪除自己的。刪除前確認帳號仍有密碼 + TOTP 可作為備援登入方式
 func DeletePasskey(ctx context.Context, userId, id int) error {
 	var user entity.Users
 	err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Id, userId).Scan(&user)
