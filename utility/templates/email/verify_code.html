@@ -1,0 +1,19 @@
+{{define "preheader"}}你的驗證碼是 {{.Code}}，{{.ExpireMinutes}} 分鐘內有效。{{end}}
+
+{{define "content"}}
+<h1 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#18181b;">{{.Title}}</h1>
+<p style="margin:0 0 24px;">{{.Description}}請在 {{.ExpireMinutes}} 分鐘內輸入以下驗證碼：</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+  <tr>
+    <td align="center" style="background-color:#f4f4f5; border-radius:8px; padding:20px 0; font-family:'SF Mono', Menlo, Consolas, 'Courier New', monospace; font-size:32px; font-weight:700; letter-spacing:10px; color:#18181b;">
+      {{.Code}}
+    </td>
+  </tr>
+</table>
+
+<p style="margin:24px 0 0; font-size:13px; color:#71717a;">
+  如果這不是你本人的操作，請忽略這封信，你的信箱不會被做任何變更。<br>
+  請勿將驗證碼提供給任何人，Stavi 不會主動向你索取驗證碼。
+</p>
+{{end}}

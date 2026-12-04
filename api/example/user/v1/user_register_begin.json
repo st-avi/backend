@@ -1,0 +1,11 @@
+[
+  {
+    "code": 0,
+    "message": "OK",
+    "data": {
+      "session_id": "base64url",
+      "totp_qr": "data:image/png;base64,iVBORw0KGgo...",
+      "totp_secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+    }
+  }
+]

@@ -36,7 +36,9 @@ var (
 					auth.NewV1().Refresh,
 					passkey.NewV1().BeginPasskeyLogin,
 					passkey.NewV1().FinishPasskeyLogin,
-					user.NewV1().CreateUser,
+					user.NewV1().BeginRegister,
+					user.NewV1().FinishRegister,
+					user.NewV1().SendRegisterVerifyCode,
 				)
 				group.Group("/", func(authGroup *ghttp.RouterGroup) {
 					authGroup.Middleware(MiddlewareAuth)

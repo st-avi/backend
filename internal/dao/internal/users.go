@@ -32,7 +32,7 @@ type UsersColumns struct {
 	CreatedAt          string //
 	UpdatedAt          string //
 	DeletedAt          string //
-	TotpSecret         string //
+	TotpSecret         string // TOTP secret，AES-256-GCM 加密後存放（v1:base64(nonce + ciphertext)）
 	WebauthnUserHandle string //
 }
 

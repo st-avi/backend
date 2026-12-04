@@ -1,0 +1,5 @@
+{{template "content" .}}
+
+--
+這封信由系統自動寄出，請勿直接回覆。
+Stavi

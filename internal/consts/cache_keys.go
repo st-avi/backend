@@ -1,10 +1,13 @@
 package consts
 
 const (
-	CacheKeyVerifyCreateUser = "verify:create_user:" // 新增使用者時 Email 驗證碼
-	CacheAuthRTokenJTI       = "auth:rToken:"        // rToken 白名單 JTI
-	CacheWebauthnRegister    = "webauthn:register:"  // Passkey 註冊 challenge（+ userId）
-	CacheWebauthnLogin       = "webauthn:login:"     // Passkey 登入 challenge（+ sessionId）
+	CacheVerifyCodePrefix = "verify:"            // Email 驗證碼（+ purpose + ":" + 種類 + ":" + email）
+	CacheAuthRTokenJTI    = "auth:rToken:"       // rToken 白名單 JTI
+	CacheWebauthnRegister = "webauthn:register:" // Passkey 註冊 challenge（+ userId）
+	CacheWebauthnLogin    = "webauthn:login:"    // Passkey 登入 challenge（+ sessionId）
+	CacheRegisterSession  = "register:session:"  // 註冊暫存資料（+ sessionId）
+	CacheRegisterAttempts = "register:attempts:" // 註冊 TOTP 嘗試次數（+ sessionId）
+	CacheTotpUsed         = "totp:used:"         // 已使用的 TOTP 碼（+ userId + ":" + code）
 
 	CacheArticleList10     = "article:list:10"    // 首頁最新 10 篇文章
 	CacheArticleListALL    = "article:list:all"   // 文章頁面

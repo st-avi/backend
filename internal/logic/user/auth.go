@@ -23,8 +23,16 @@ func Login(ctx context.Context, email, password, totp string) (aToken, rToken st
 	}
 
 	pwdCorrect, err := utility.ComparePWD(password, user.Password)
-	totpCorrect := utility.ValidateTotp(totp, user.TotpSecret)
-	if err != nil || !pwdCorrect || !totpCorrect {
+	if err != nil || !pwdCorrect {
+		return "", "", gerror.NewCode(gcode.CodeNotAuthorized, "信箱/密碼/TOTP錯誤")
+	}
+
+	// 密碼正確後才驗證 TOTP，避免不知道密碼的人把正確的 TOTP 碼標記為已使用
+	totpCorrect, err := VerifyUserTotp(ctx, user.Id, user.TotpSecret, totp)
+	if err != nil {
+		return "", "", err
+	}
+	if !totpCorrect {
 		return "", "", gerror.NewCode(gcode.CodeNotAuthorized, "信箱/密碼/TOTP錯誤")
 	}
 
@@ -85,5 +93,10 @@ func VerifyReauth(ctx context.Context, userId int, password, totp string) bool {
 	if err != nil || !pwdCorrect {
 		return false
 	}
-	return utility.ValidateTotp(totp, user.TotpSecret)
+	totpCorrect, err := VerifyUserTotp(ctx, user.Id, user.TotpSecret, totp)
+	if err != nil {
+		g.Log().Error(ctx, "重新驗證 TOTP 失敗: ", err)
+		return false
+	}
+	return totpCorrect
 }

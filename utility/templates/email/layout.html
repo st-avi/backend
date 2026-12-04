@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>Stavi</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f4f5; -webkit-text-size-adjust:100%;">
+  <!-- 預覽文字：收件匣列表中主旨後面顯示的摘要 -->
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0; color:transparent;">{{template "preheader" .}}</div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;">
+          <!-- Header -->
+          <tr>
+            <td style="padding:0 8px 24px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size:24px; font-weight:700; color:#18181b; letter-spacing:0.5px;">
+              Stavi
+            </td>
+          </tr>
+
+          <!-- Card -->
+          <tr>
+            <td style="background-color:#ffffff; border-radius:12px; padding:40px 36px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size:15px; line-height:1.7; color:#3f3f46;">
+              {{template "content" .}}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 8px 0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size:12px; line-height:1.6; color:#a1a1aa;">
+              這封信由系統自動寄出，請勿直接回覆。<br>
+              &copy; Stavi
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

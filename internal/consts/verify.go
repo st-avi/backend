@@ -1,0 +1,8 @@
+package consts
+
+// VerifyPurpose 為 Email 驗證碼的用途，不同用途的驗證碼互不通用
+type VerifyPurpose string
+
+const (
+	VerifyPurposeRegister VerifyPurpose = "register" // 註冊
+)

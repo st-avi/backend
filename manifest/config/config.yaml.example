@@ -48,3 +48,6 @@ email:
   password: ""
   from: ""
   fromName: "Stavi"
+
+totp:
+  encryptionKey: ""
