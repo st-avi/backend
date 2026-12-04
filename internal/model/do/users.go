@@ -11,17 +11,18 @@ import (
 
 // Users is the golang structure of table users for DAO operations like Where/Data.
 type Users struct {
-	g.Meta       `orm:"table:users, do:true"`
-	Id           any         //
-	Username     any         //
-	Email        any         //
-	Password     any         //
-	PhoneCountry any         //
-	PhoneNumber  any         //
-	RoleId       any         //
-	Avatar       any         //
-	CreatedAt    *gtime.Time //
-	UpdatedAt    *gtime.Time //
-	DeletedAt    *gtime.Time //
-	TotpSecret   any         //
+	g.Meta             `orm:"table:users, do:true"`
+	Id                 any         //
+	Username           any         //
+	Email              any         //
+	Password           any         //
+	PhoneCountry       any         //
+	PhoneNumber        any         //
+	RoleId             any         //
+	Avatar             any         //
+	CreatedAt          *gtime.Time //
+	UpdatedAt          *gtime.Time //
+	DeletedAt          *gtime.Time //
+	TotpSecret         any         //
+	WebauthnUserHandle []byte      //
 }

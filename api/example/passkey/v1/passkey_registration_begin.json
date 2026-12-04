@@ -1,0 +1,22 @@
+[
+  {
+    "code": 0,
+    "message": "OK",
+    "data": {
+      "publicKey": {
+        "rp": { "name": "Stavi", "id": "stavi.tw" },
+        "user": { "id": "base64url", "name": "user@example.com", "displayName": "User" },
+        "challenge": "base64url",
+        "pubKeyCredParams": [{ "type": "public-key", "alg": -7 }],
+        "timeout": 300000,
+        "excludeCredentials": [],
+        "authenticatorSelection": {
+          "requireResidentKey": true,
+          "residentKey": "required",
+          "userVerification": "preferred"
+        },
+        "attestation": "none"
+      }
+    }
+  }
+]

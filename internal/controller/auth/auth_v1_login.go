@@ -3,10 +3,8 @@ package auth
 import (
 	v1 "backend/api/auth/v1"
 	"backend/internal/logic/user"
-	"backend/utility"
 	"context"
 	"net/http"
-	"time"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -33,16 +31,7 @@ func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.Log
 		return nil, gerror.NewCode(gcode.CodeInternalError)
 	}
 
-	r.Cookie.SetCookie("aToken", aToken, utility.JwtDomain, "/", 1*time.Hour, ghttp.CookieOptions{
-		SameSite: http.SameSiteStrictMode,
-		Secure:   true,
-		HttpOnly: true,
-	})
-	r.Cookie.SetCookie("rToken", rToken, utility.JwtDomain, "/", 7*24*time.Hour, ghttp.CookieOptions{
-		SameSite: http.SameSiteStrictMode,
-		Secure:   true,
-		HttpOnly: true,
-	})
+	user.SetAuthCookies(r, aToken, rToken)
 
 	return &v1.LoginRes{}, nil
 }

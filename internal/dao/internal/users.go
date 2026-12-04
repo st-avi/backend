@@ -21,34 +21,36 @@ type UsersDao struct {
 
 // UsersColumns defines and stores column names for the table users.
 type UsersColumns struct {
-	Id           string //
-	Username     string //
-	Email        string //
-	Password     string //
-	PhoneCountry string //
-	PhoneNumber  string //
-	RoleId       string //
-	Avatar       string //
-	CreatedAt    string //
-	UpdatedAt    string //
-	DeletedAt    string //
-	TotpSecret   string //
+	Id                 string //
+	Username           string //
+	Email              string //
+	Password           string //
+	PhoneCountry       string //
+	PhoneNumber        string //
+	RoleId             string //
+	Avatar             string //
+	CreatedAt          string //
+	UpdatedAt          string //
+	DeletedAt          string //
+	TotpSecret         string //
+	WebauthnUserHandle string //
 }
 
 // usersColumns holds the columns for the table users.
 var usersColumns = UsersColumns{
-	Id:           "id",
-	Username:     "username",
-	Email:        "email",
-	Password:     "password",
-	PhoneCountry: "phone_country",
-	PhoneNumber:  "phone_number",
-	RoleId:       "role_id",
-	Avatar:       "avatar",
-	CreatedAt:    "created_at",
-	UpdatedAt:    "updated_at",
-	DeletedAt:    "deleted_at",
-	TotpSecret:   "totp_secret",
+	Id:                 "id",
+	Username:           "username",
+	Email:              "email",
+	Password:           "password",
+	PhoneCountry:       "phone_country",
+	PhoneNumber:        "phone_number",
+	RoleId:             "role_id",
+	Avatar:             "avatar",
+	CreatedAt:          "created_at",
+	UpdatedAt:          "updated_at",
+	DeletedAt:          "deleted_at",
+	TotpSecret:         "totp_secret",
+	WebauthnUserHandle: "webauthn_user_handle",
 }
 
 // NewUsersDao creates and returns a new DAO object for table data access.

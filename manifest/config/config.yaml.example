@@ -35,3 +35,8 @@ cors:
 
 s3:
   url: ""
+
+webauthn:
+  rpId: ""
+  rpDisplayName: ""
+  rpOrigins: []

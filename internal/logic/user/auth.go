@@ -6,11 +6,13 @@ import (
 	"backend/internal/model/entity"
 	"backend/utility"
 	"context"
+	"net/http"
 	"time"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/net/ghttp"
 )
 
 func Login(ctx context.Context, email, password, totp string) (aToken, rToken string, err error) {
@@ -58,4 +60,30 @@ func SetCacheAuthRTokenJTI(ctx context.Context, rToken string) error {
 		int64(7*24*time.Hour.Seconds()),
 	)
 	return err
+}
+
+func SetAuthCookies(r *ghttp.Request, aToken, rToken string) {
+	r.Cookie.SetCookie("aToken", aToken, utility.JwtDomain, "/", 1*time.Hour, ghttp.CookieOptions{
+		SameSite: http.SameSiteStrictMode,
+		Secure:   true,
+		HttpOnly: true,
+	})
+	r.Cookie.SetCookie("rToken", rToken, utility.JwtDomain, "/", 7*24*time.Hour, ghttp.CookieOptions{
+		SameSite: http.SameSiteStrictMode,
+		Secure:   true,
+		HttpOnly: true,
+	})
+}
+
+func VerifyReauth(ctx context.Context, userId int, password, totp string) bool {
+	var user entity.Users
+	err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Id, userId).Scan(&user)
+	if err != nil || user.Id == 0 {
+		return false
+	}
+	pwdCorrect, err := utility.ComparePWD(password, user.Password)
+	if err != nil || !pwdCorrect {
+		return false
+	}
+	return utility.ValidateTotp(totp, user.TotpSecret)
 }

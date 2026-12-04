@@ -4,6 +4,7 @@ import (
 	"backend/api"
 	"backend/internal/controller/article"
 	"backend/internal/controller/auth"
+	"backend/internal/controller/passkey"
 	"backend/internal/controller/user"
 	"context"
 
@@ -23,41 +24,48 @@ var (
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Middleware(MiddlewareCORS)
 				group.Bind(
-					auth.NewV1().Login,
-					auth.NewV1().Refresh,
-					user.NewV1().CreateUser,
 					article.NewV1().GetArticle,
-					article.NewV1().GetArticles10,
 					article.NewV1().GetArticles,
+					article.NewV1().GetArticles10,
 					article.NewV1().GetCategories,
 					article.NewV1().GetCategory,
 					article.NewV1().GetTag,
 					article.NewV1().GetTags,
 					article.NewV1().SearchArticles,
+					auth.NewV1().Login,
+					auth.NewV1().Refresh,
+					passkey.NewV1().BeginPasskeyLogin,
+					passkey.NewV1().FinishPasskeyLogin,
+					user.NewV1().CreateUser,
 				)
 				group.Group("/", func(authGroup *ghttp.RouterGroup) {
 					authGroup.Middleware(MiddlewareAuth)
 					authGroup.Bind(
 						auth.NewV1().AuthMe,
 						auth.NewV1().Logout,
+						passkey.NewV1().BeginPasskeyRegistration,
+						passkey.NewV1().DeletePasskey,
+						passkey.NewV1().FinishPasskeyRegistration,
+						passkey.NewV1().GetPasskeys,
+						passkey.NewV1().UpdatePasskey,
 					)
 				})
 				group.Group("/admin", func(adminGroup *ghttp.RouterGroup) {
 					adminGroup.Middleware(MiddlewareAuth)
 					adminGroup.Middleware(MiddlewareAdmin)
 					adminGroup.Bind(
-						user.NewV1().GetUsers,
 						article.NewV1().CreateArticle,
-						article.NewV1().UpdateArticle,
-						article.NewV1().GetAdminArticles,
-						article.NewV1().GetAdminArticle,
-						article.NewV1().DeleteArticle,
-						article.NewV1().GetAdminCategories,
-						article.NewV1().GetAdminTags,
 						article.NewV1().CreateCategory,
 						article.NewV1().CreateTag,
+						article.NewV1().DeleteArticle,
+						article.NewV1().GetAdminArticle,
+						article.NewV1().GetAdminArticles,
+						article.NewV1().GetAdminCategories,
+						article.NewV1().GetAdminTags,
+						article.NewV1().UpdateArticle,
 						article.NewV1().UpdateCategory,
 						article.NewV1().UpdateTag,
+						user.NewV1().GetUsers,
 					)
 				})
 			})

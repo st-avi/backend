@@ -1,0 +1,14 @@
+[
+  {
+    "code": 0,
+    "message": "OK",
+    "data": {
+      "publicKey": {
+        "challenge": "base64url",
+        "timeout": 300000,
+        "rpId": "stavi.tw",
+        "userVerification": "preferred"
+      }
+    }
+  }
+]
