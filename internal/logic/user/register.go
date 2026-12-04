@@ -86,7 +86,7 @@ func BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (sessionId, to
 	}
 	ClearVerifyCode(ctx, consts.VerifyPurposeRegister, req.Email)
 
-	passwordHash, err := utility.HashPWD(req.Password)
+	passwordHash, err := utility.HashSecret(req.Password)
 	if err != nil {
 		return "", "", "", gerror.WrapCode(gcode.CodeInternalError, err, "密碼 Hash 失敗")
 	}

@@ -19,7 +19,8 @@ type params struct {
 	keyLen      uint32
 }
 
-func HashPWD(pwd string) (string, error) {
+// HashSecret 以 argon2id 雜湊任意機密字串（密碼、復原碼等），回傳 PHC 格式的編碼字串
+func HashSecret(secret string) (string, error) {
 	p := &params{
 		memory:      64 * 1024,
 		iterations:  3,
@@ -31,19 +32,20 @@ func HashPWD(pwd string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	hash := argon2.IDKey([]byte(pwd), salt, p.iterations, p.memory, p.parallelism, p.keyLen)
+	hash := argon2.IDKey([]byte(secret), salt, p.iterations, p.memory, p.parallelism, p.keyLen)
 	b64Salt := base64.RawStdEncoding.EncodeToString(salt)
 	b64Hash := base64.RawStdEncoding.EncodeToString(hash)
 	encodedHash := fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", argon2.Version, p.memory, p.iterations, p.parallelism, b64Salt, b64Hash)
 	return encodedHash, nil
 }
 
-func ComparePWD(pwd string, encodedHash string) (bool, error) {
+// VerifySecret 以常數時間比對 secret 與 HashSecret 產生的編碼雜湊是否相符
+func VerifySecret(secret string, encodedHash string) (bool, error) {
 	p, salt, hash, err := decodeHash(encodedHash)
 	if err != nil {
 		return false, err
 	}
-	otherHash := argon2.IDKey([]byte(pwd), salt, p.iterations, p.memory, p.parallelism, p.keyLen)
+	otherHash := argon2.IDKey([]byte(secret), salt, p.iterations, p.memory, p.parallelism, p.keyLen)
 	if subtle.ConstantTimeCompare(hash, otherHash) == 1 {
 		return true, nil
 	}

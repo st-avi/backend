@@ -22,7 +22,7 @@ func Login(ctx context.Context, email, password, totp string) (aToken, rToken st
 		return "", "", gerror.NewCode(gcode.CodeNotAuthorized, "信箱/密碼/TOTP錯誤")
 	}
 
-	pwdCorrect, err := utility.ComparePWD(password, user.Password)
+	pwdCorrect, err := utility.VerifySecret(password, user.Password)
 	if err != nil || !pwdCorrect {
 		return "", "", gerror.NewCode(gcode.CodeNotAuthorized, "信箱/密碼/TOTP錯誤")
 	}
@@ -89,7 +89,7 @@ func VerifyReauth(ctx context.Context, userId int, password, totp string) bool {
 	if err != nil || user.Id == 0 {
 		return false
 	}
-	pwdCorrect, err := utility.ComparePWD(password, user.Password)
+	pwdCorrect, err := utility.VerifySecret(password, user.Password)
 	if err != nil || !pwdCorrect {
 		return false
 	}

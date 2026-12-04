@@ -34,7 +34,7 @@ func GenRecoveryCodes() (codes, hashes []string, err error) {
 		}
 		seen[raw] = struct{}{}
 
-		hash, err := HashPWD(raw)
+		hash, err := HashSecret(raw)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -56,6 +56,6 @@ func NormalizeRecoveryCode(code string) string {
 
 // CompareRecoveryCode 比對使用者輸入的復原碼與雜湊
 func CompareRecoveryCode(input, hash string) bool {
-	ok, err := ComparePWD(NormalizeRecoveryCode(input), hash)
+	ok, err := VerifySecret(NormalizeRecoveryCode(input), hash)
 	return err == nil && ok
 }
