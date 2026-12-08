@@ -17,7 +17,7 @@ import (
 
 func Login(ctx context.Context, email, password, totp string) (aToken, rToken string, err error) {
 	var user entity.Users
-	err = dao.Users.Ctx(ctx).Where("email", email).Scan(&user)
+	err = dao.Users.Ctx(ctx).Where("email", utility.NormalizeEmail(email)).Scan(&user)
 	if err != nil {
 		return "", "", gerror.NewCode(gcode.CodeNotAuthorized, "信箱/密碼/TOTP錯誤")
 	}
@@ -56,20 +56,6 @@ func IsAdmin(userId int) (isAdmin bool, err error) {
 	return int(consts.RoleAdmin) == roleId.Int(), nil
 }
 
-func SetCacheAuthRTokenJTI(ctx context.Context, rToken string) error {
-	rClaims, err := utility.ParseToken(rToken)
-	if err != nil {
-		return err
-	}
-	err = g.Redis().SetEX(ctx, consts.CacheAuthRTokenJTI+rClaims.ID,
-		g.Map{
-			"uid": rClaims.Subject,
-		},
-		int64(7*24*time.Hour.Seconds()),
-	)
-	return err
-}
-
 func SetAuthCookies(r *ghttp.Request, aToken, rToken string) {
 	r.Cookie.SetCookie("aToken", aToken, utility.JwtDomain, "/", 1*time.Hour, ghttp.CookieOptions{
 		SameSite: http.SameSiteStrictMode,
@@ -81,22 +67,4 @@ func SetAuthCookies(r *ghttp.Request, aToken, rToken string) {
 		Secure:   true,
 		HttpOnly: true,
 	})
-}
-
-func VerifyReauth(ctx context.Context, userId int, password, totp string) bool {
-	var user entity.Users
-	err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Id, userId).Scan(&user)
-	if err != nil || user.Id == 0 {
-		return false
-	}
-	pwdCorrect, err := utility.VerifySecret(password, user.Password)
-	if err != nil || !pwdCorrect {
-		return false
-	}
-	totpCorrect, err := VerifyUserTotp(ctx, user.Id, user.TotpSecret, totp)
-	if err != nil {
-		g.Log().Error(ctx, "重新驗證 TOTP 失敗: ", err)
-		return false
-	}
-	return totpCorrect
 }

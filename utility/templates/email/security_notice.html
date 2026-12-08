@@ -1,0 +1,20 @@
+{{define "preheader"}}{{.Content}}{{end}}
+
+{{define "content"}}
+<h1 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#18181b;">{{.Title}}</h1>
+<p style="margin:0 0 24px;">{{.Content}}</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5; border-radius:8px;">
+  <tr>
+    <td style="padding:16px 20px; font-size:14px; line-height:1.8; color:#3f3f46;">
+      <span style="color:#71717a;">時間：</span>{{.Time}}<br>
+      <span style="color:#71717a;">IP 位址：</span>{{.IP}}
+    </td>
+  </tr>
+</table>
+
+<p style="margin:24px 0 0; font-size:13px; color:#71717a;">
+  如果這是你本人的操作，可以忽略這封信。<br>
+  <strong style="color:#b91c1c;">如果不是你本人操作</strong>，你的帳號可能已遭他人使用，請立即登入 Stavi 修改密碼，並檢查帳號設定與 Passkey；若已無法登入，請盡快與我們聯繫。
+</p>
+{{end}}

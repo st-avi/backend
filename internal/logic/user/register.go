@@ -46,6 +46,7 @@ type registerSession struct {
 
 // CheckRegisterEmail 檢查 Email 可用於註冊：不可為一次性信箱、不可已被註冊
 func CheckRegisterEmail(ctx context.Context, email string) error {
+	email = utility.NormalizeEmail(email)
 	parsedEmail, _ := disposable.ParseEmail(email)
 	if parsedEmail.Disposable {
 		return ErrEmailDisposable
@@ -73,7 +74,8 @@ func checkUsernameAvailable(ctx context.Context, username string) error {
 
 // BeginRegister 檢查註冊資料與 Email 驗證碼，產生 TOTP secret 並暫存，尚未建立帳號
 func BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (sessionId, totpQR, totpSecret string, err error) {
-	if err = CheckRegisterEmail(ctx, req.Email); err != nil {
+	email := utility.NormalizeEmail(req.Email)
+	if err = CheckRegisterEmail(ctx, email); err != nil {
 		return "", "", "", err
 	}
 	if err = checkUsernameAvailable(ctx, req.Username); err != nil {
@@ -81,16 +83,16 @@ func BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (sessionId, to
 	}
 
 	// Email 驗證碼通過後即清除，finish 失敗時不需要重新收信
-	if err = CheckVerifyCode(ctx, consts.VerifyPurposeRegister, req.Email, req.VerifyEmailCode); err != nil {
+	if err = CheckVerifyCode(ctx, consts.VerifyPurposeRegister, email, req.VerifyEmailCode); err != nil {
 		return "", "", "", err
 	}
-	ClearVerifyCode(ctx, consts.VerifyPurposeRegister, req.Email)
+	ClearVerifyCode(ctx, consts.VerifyPurposeRegister, email)
 
 	passwordHash, err := utility.HashSecret(req.Password)
 	if err != nil {
 		return "", "", "", gerror.WrapCode(gcode.CodeInternalError, err, "密碼 Hash 失敗")
 	}
-	totpSecret, totpQR, err = utility.GenTotp(req.Email)
+	totpSecret, totpQR, err = utility.GenTotp(email)
 	if err != nil {
 		return "", "", "", gerror.WrapCode(gcode.CodeInternalError, err, "TOTP 產生失敗")
 	}
@@ -100,7 +102,7 @@ func BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (sessionId, to
 	}
 
 	data, err := json.Marshal(registerSession{
-		Email:        req.Email,
+		Email:        email,
 		Username:     req.Username,
 		PasswordHash: passwordHash,
 		PhoneCountry: req.PhoneCountry,

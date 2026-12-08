@@ -34,8 +34,9 @@ var (
 	}
 )
 
+// verifyCodeKey 組驗證碼相關的 Redis key，email 一律正規化，確保寄送與驗證兩端一致
 func verifyCodeKey(purpose consts.VerifyPurpose, kind, email string) string {
-	return consts.CacheVerifyCodePrefix + string(purpose) + ":" + kind + ":" + email
+	return consts.CacheVerifyCodePrefix + string(purpose) + ":" + kind + ":" + utility.NormalizeEmail(email)
 }
 
 // SendVerifyCode 產生驗證碼並寄到指定信箱，同一信箱有寄送冷卻與次數上限
@@ -44,6 +45,7 @@ func SendVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email str
 	if !ok {
 		return gerror.NewCodef(gcode.CodeInternalError, "未知的驗證碼用途: %s", purpose)
 	}
+	email = utility.NormalizeEmail(email)
 
 	var (
 		codeKey     = verifyCodeKey(purpose, "code", email)

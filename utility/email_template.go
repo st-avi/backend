@@ -14,7 +14,8 @@ import (
 type EmailTemplate string
 
 const (
-	EmailTemplateVerifyCode EmailTemplate = "verify_code"
+	EmailTemplateVerifyCode     EmailTemplate = "verify_code"
+	EmailTemplateSecurityNotice EmailTemplate = "security_notice"
 )
 
 // 每個信件模板需要兩個檔案：

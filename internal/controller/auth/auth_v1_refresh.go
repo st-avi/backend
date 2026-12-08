@@ -46,7 +46,7 @@ func (c *ControllerV1) Refresh(ctx context.Context, req *v1.RefreshReq) (res *v1
 	}
 
 	// 刪除舊的白名單
-	_, err = g.Redis().Del(ctx, consts.CacheAuthRTokenJTI+claims.ID)
+	err = user.DelCacheAuthRTokenJTI(ctx, claims)
 	if err != nil {
 		r.Response.Status = http.StatusInternalServerError
 		return nil, gerror.NewCode(gcode.CodeInternalError)

@@ -38,5 +38,15 @@ func (r BeginPasskeyRegistrationRes) EnhanceResponseStatus() (resList map[int]go
 				},
 			},
 		},
+		http.StatusTooManyRequests: {
+			Response: struct{}{},
+			Examples: []any{
+				api.CommonRes{
+					Code:    gcode.CodeSecurityReason.Code(),
+					Message: "嘗試次數過多，請 15 分鐘後再試",
+					Data:    nil,
+				},
+			},
+		},
 	}
 }

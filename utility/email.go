@@ -125,3 +125,9 @@ func newMessageID(fromAddress string) string {
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b) + "@" + domain
 }
+
+// NormalizeEmail 正規化 Email：去除前後空白並轉小寫
+// 寫入、查詢資料庫與組 Redis key 前都要先經過這個函式，避免同一信箱因大小寫不同被視為不同帳號
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}

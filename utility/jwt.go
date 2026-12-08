@@ -22,13 +22,14 @@ type JwtClaims struct {
 }
 
 func GenToken(userId int, purpose JwtPurpose, expireTime time.Duration) (string, error) {
+	now := time.Now()
 	claims := JwtClaims{purpose, jwt.RegisteredClaims{
 		Issuer:    "https://stavi.tw",
 		Subject:   fmt.Sprintf("%d", userId),
 		Audience:  jwt.ClaimStrings{"https://api.stavi.tw"},
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(expireTime)),
-		NotBefore: jwt.NewNumericDate(time.Now()),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		ExpiresAt: jwt.NewNumericDate(now.Add(expireTime)),
+		NotBefore: jwt.NewNumericDate(now),
+		IssuedAt:  jwt.NewNumericDate(now),
 		ID:        guid.S(),
 	}}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(JwtSecret)

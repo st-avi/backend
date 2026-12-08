@@ -18,9 +18,8 @@ func passkeyRegisterKey(userId int) string {
 
 // BeginPasskeyRegistration 開始註冊 passkey：重新驗證密碼 + TOTP，並回傳給瀏覽器的 options
 func BeginPasskeyRegistration(ctx context.Context, userId int, password, totp string) (*protocol.CredentialCreation, error) {
-	if !VerifyReauth(ctx, userId, password, totp) {
-		// 已登入的端點不回 401（401 代表 token 無效，前端會據此導向登入），改用 422
-		return nil, gerror.NewCode(gcode.CodeValidationFailed, "密碼或 TOTP 錯誤")
+	if err := VerifyReauth(ctx, userId, password, totp); err != nil {
+		return nil, err
 	}
 
 	waUser, err := NewWebAuthnUser(ctx, userId)
