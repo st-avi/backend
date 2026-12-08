@@ -33,6 +33,9 @@ jwt:
 cors:
   allowDomain: [""]
 
+site:
+  url: "https://stavi.tw"
+
 s3:
   url: ""
 

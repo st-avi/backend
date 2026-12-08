@@ -77,6 +77,7 @@ func (c *ControllerV1) UpdateArticle(ctx context.Context, req *v1.UpdateArticleR
 		cacheKeys := []string{
 			consts.CacheArticleList10,
 			consts.CacheArticleListALL,
+			consts.CacheSitemap,
 			consts.CacheArticleCategories,
 			consts.CacheArticleTags,
 			consts.CacheArticleInfo + old["slug"].String(),

@@ -51,6 +51,7 @@ func (c *ControllerV1) CreateArticle(ctx context.Context, req *v1.CreateArticleR
 		cacheKeys := []string{
 			consts.CacheArticleList10,
 			consts.CacheArticleListALL,
+			consts.CacheSitemap,
 			consts.CacheArticleCategories,
 			consts.CacheArticleTags,
 		}

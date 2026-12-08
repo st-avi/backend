@@ -27,6 +27,7 @@ func clearCategoryCache(ctx context.Context, categoryId int, oldSlug, newSlug st
 		consts.CacheArticleCategory + newSlug,
 		consts.CacheArticleList10,
 		consts.CacheArticleListALL,
+		consts.CacheSitemap,
 	}
 	for _, slug := range articleSlugs {
 		cacheKeys = append(cacheKeys, consts.CacheArticleInfo+slug.String())
@@ -55,6 +56,7 @@ func clearTagCache(ctx context.Context, tagId int, oldSlug, newSlug string) {
 		consts.CacheArticleTags,
 		consts.CacheArticleTag + oldSlug,
 		consts.CacheArticleTag + newSlug,
+		consts.CacheSitemap,
 	}
 	for _, slug := range articleSlugs {
 		cacheKeys = append(cacheKeys, consts.CacheArticleInfo+slug.String())

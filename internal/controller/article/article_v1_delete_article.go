@@ -50,6 +50,7 @@ func (c *ControllerV1) DeleteArticle(ctx context.Context, req *v1.DeleteArticleR
 		cacheKeys := []string{
 			consts.CacheArticleList10,
 			consts.CacheArticleListALL,
+			consts.CacheSitemap,
 			consts.CacheArticleCategories,
 			consts.CacheArticleTags,
 			consts.CacheArticleInfo + old["slug"].String(),

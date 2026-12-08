@@ -5,6 +5,7 @@ import (
 	"backend/internal/controller/article"
 	"backend/internal/controller/auth"
 	"backend/internal/controller/passkey"
+	"backend/internal/controller/sitemap"
 	"backend/internal/controller/user"
 	"context"
 
@@ -20,6 +21,7 @@ var (
 		Brief: "start http server",
 		Func: func(ctx context.Context, parser *gcmd.Parser) (err error) {
 			s := g.Server()
+			s.BindHandler("GET:/sitemap.xml", sitemap.Sitemap)
 			s.Group("/", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse)
 				group.Middleware(MiddlewareCORS)

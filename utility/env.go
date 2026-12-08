@@ -20,6 +20,7 @@ var JwtSecret []byte
 var JwtDomain string
 var CORSAllowDomain []string
 var S3Url string
+var SiteUrl string
 
 func init() {
 	ctx := gctx.New()
@@ -56,4 +57,10 @@ func init() {
 		panic("s3.url 讀取失敗: " + err.Error())
 	}
 	S3Url = s3Url.String()
+
+	siteUrl, err := gcfg.Instance().Get(ctx, "site.url")
+	if err != nil || siteUrl.IsEmpty() {
+		panic("site.url 讀取失敗")
+	}
+	SiteUrl = siteUrl.String()
 }
