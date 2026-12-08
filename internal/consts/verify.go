@@ -4,5 +4,6 @@ package consts
 type VerifyPurpose string
 
 const (
-	VerifyPurposeRegister VerifyPurpose = "register" // 註冊
+	VerifyPurposeRegister    VerifyPurpose = "register"     // 註冊
+	VerifyPurposeChangeEmail VerifyPurpose = "change_email" // 變更信箱
 )

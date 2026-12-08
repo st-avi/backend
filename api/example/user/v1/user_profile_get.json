@@ -1,0 +1,14 @@
+[
+  {
+    "code": 0,
+    "message": "OK",
+    "data": {
+      "username": "Smallten",
+      "email": "user@example.com",
+      "phone_country": "+886",
+      "phone_number": "912345678",
+      "avatar": "",
+      "created_at": "2026-11-18 08:30:00"
+    }
+  }
+]

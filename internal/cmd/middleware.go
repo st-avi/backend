@@ -61,7 +61,7 @@ func MiddlewareAuth(r *ghttp.Request) {
 
 func MiddlewareAdmin(r *ghttp.Request) {
 	userId := r.GetCtxVar("userId").Int()
-	isAdmin, err := user.IsAdmin(userId)
+	isAdmin, err := user.IsAdmin(r.Context(), userId)
 	if err != nil || !isAdmin {
 		r.Response.Status = http.StatusForbidden
 		r.Response.WriteJsonExit(ghttp.DefaultHandlerResponse{

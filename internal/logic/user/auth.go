@@ -11,7 +11,6 @@ import (
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
-	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 )
 
@@ -48,8 +47,10 @@ func GenAuthToken(userId int) (aToken, rToken string, err error) {
 	return aToken, rToken, nil
 }
 
-func IsAdmin(userId int) (isAdmin bool, err error) {
-	roleId, err := g.Model("users").Fields("role_id").Where("id", userId).Value()
+// IsAdmin 檢查使用者是否為管理員；已軟刪除的使用者一律不是管理員
+func IsAdmin(ctx context.Context, userId int) (isAdmin bool, err error) {
+	cols := dao.Users.Columns()
+	roleId, err := dao.Users.Ctx(ctx).Fields(cols.RoleId).Where(cols.Id, userId).Value()
 	if err != nil {
 		return false, err
 	}

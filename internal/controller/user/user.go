@@ -1,7 +1,10 @@
 package user
 
 import (
+	v1 "backend/api/user/v1"
 	"backend/internal/logic/user"
+	"backend/internal/model/entity"
+	"backend/utility"
 	"errors"
 	"net/http"
 
@@ -20,6 +23,8 @@ func respondError(r *ghttp.Request, err error) error {
 	}
 
 	switch gerror.Code(err) {
+	case gcode.CodeNotAuthorized:
+		r.Response.Status = http.StatusUnauthorized
 	case gcode.CodeSecurityReason:
 		r.Response.Status = http.StatusTooManyRequests
 	case gcode.CodeValidationFailed, gcode.CodeBusinessValidationFailed:
@@ -30,4 +35,16 @@ func respondError(r *ghttp.Request, err error) error {
 		return gerror.NewCode(gcode.CodeInternalError)
 	}
 	return err
+}
+
+// toUserProfile 組 GET / PATCH /user/profile 的回應資料
+func toUserProfile(u *entity.Users) v1.UserProfile {
+	return v1.UserProfile{
+		Username:     u.Username,
+		Email:        u.Email,
+		PhoneCountry: u.PhoneCountry,
+		PhoneNumber:  u.PhoneNumber,
+		Avatar:       utility.S3FileUrl(u.Avatar),
+		CreatedAt:    u.CreatedAt,
+	}
 }

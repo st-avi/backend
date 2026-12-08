@@ -39,6 +39,21 @@ func (c *ControllerV1) Refresh(ctx context.Context, req *v1.RefreshReq) (res *v1
 		return nil, gerror.NewCode(gcode.CodeInternalError)
 	}
 
+	// 已刪除（軟刪除）的使用者不可再換發 token
+	if _, err = user.GetUser(ctx, userId); err != nil {
+		if gerror.Code(err) != gcode.CodeNotAuthorized {
+			g.Log().Error(ctx, err)
+			r.Response.Status = http.StatusInternalServerError
+			return nil, gerror.NewCode(gcode.CodeInternalError)
+		}
+		if delErr := user.DelCacheAuthRTokenJTI(ctx, claims); delErr != nil {
+			g.Log().Error(ctx, "刪除 rToken 白名單失敗: ", delErr)
+		}
+		r.Cookie.RemoveCookie("rToken", utility.JwtDomain, "/")
+		r.Response.Status = http.StatusUnauthorized
+		return nil, gerror.NewCode(gcode.CodeNotAuthorized, "無效的 token")
+	}
+
 	aToken, rToken, err := user.GenAuthToken(userId)
 	if err != nil {
 		r.Response.Status = http.StatusInternalServerError

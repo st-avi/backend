@@ -11,6 +11,7 @@ const (
 	CacheAuthUserRTokens   = "auth:user_rTokens:"   // 使用者的 rToken JTI 集合（Set，+ userId），供撤銷所有 session
 	CacheAuthRevokedBefore = "auth:revoked_before:" // 此時間戳（秒）之前簽發的 aToken 一律無效（+ userId）
 	CacheReauthAttempts    = "reauth:attempts:"     // 重新驗證失敗次數（+ userId）
+	CacheEmailChange       = "email_change:"        // 變更信箱流程中待驗證的新信箱（+ userId）
 
 	CacheArticleList10     = "article:list:10"    // 首頁最新 10 篇文章
 	CacheArticleListALL    = "article:list:all"   // 文章頁面

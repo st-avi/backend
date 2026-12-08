@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gogf/gf/v2/os/gcfg"
 	"github.com/gogf/gf/v2/os/gctx"
@@ -130,4 +131,14 @@ func newMessageID(fromAddress string) string {
 // 寫入、查詢資料庫與組 Redis key 前都要先經過這個函式，避免同一信箱因大小寫不同被視為不同帳號
 func NormalizeEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
+}
+
+// MaskEmail 遮罩 Email 的本機部分，只保留第一個字元（例如 alice@example.com → a***@example.com）
+func MaskEmail(email string) string {
+	at := strings.LastIndex(email, "@")
+	if at <= 0 {
+		return "***"
+	}
+	first, _ := utf8.DecodeRuneInString(email)
+	return string(first) + "***" + email[at:]
 }

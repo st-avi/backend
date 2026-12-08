@@ -51,7 +51,13 @@ func CheckRegisterEmail(ctx context.Context, email string) error {
 	if parsedEmail.Disposable {
 		return ErrEmailDisposable
 	}
-	exist, err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Email, email).Exist()
+	return checkEmailAvailable(ctx, email)
+}
+
+// checkEmailAvailable 檢查 Email 是否未被使用（email 需已正規化）
+// 包含已軟刪除的帳號：徹底刪除前 UNIQUE 仍被佔用，避免 INSERT / UPDATE 撞到 UNIQUE
+func checkEmailAvailable(ctx context.Context, email string) error {
+	exist, err := dao.Users.Ctx(ctx).Unscoped().Where(dao.Users.Columns().Email, email).Exist()
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "使用者讀取失敗")
 	}
@@ -61,8 +67,9 @@ func CheckRegisterEmail(ctx context.Context, email string) error {
 	return nil
 }
 
+// checkUsernameAvailable 檢查使用者名稱是否未被使用（包含已軟刪除的帳號，理由同 checkEmailAvailable）
 func checkUsernameAvailable(ctx context.Context, username string) error {
-	exist, err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Username, username).Exist()
+	exist, err := dao.Users.Ctx(ctx).Unscoped().Where(dao.Users.Columns().Username, username).Exist()
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "使用者讀取失敗")
 	}
@@ -101,12 +108,20 @@ func BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (sessionId, to
 		return "", "", "", gerror.WrapCode(gcode.CodeInternalError, err, "TOTP secret 加密失敗")
 	}
 
+	phoneCountry, phoneNumber := req.PhoneCountry, utility.NormalizePhoneNumber(req.PhoneNumber)
+	if phoneNumber == "" {
+		if req.PhoneNumber != "" { // 全是 0
+			return "", "", "", ErrPhoneNumberInvalid
+		}
+		phoneCountry = ""
+	}
+
 	data, err := json.Marshal(registerSession{
 		Email:        email,
 		Username:     req.Username,
 		PasswordHash: passwordHash,
-		PhoneCountry: req.PhoneCountry,
-		PhoneNumber:  req.PhoneNumber,
+		PhoneCountry: phoneCountry,
+		PhoneNumber:  phoneNumber,
 		TotpSecret:   encryptedSecret,
 	})
 	if err != nil {
@@ -221,12 +236,8 @@ func FinishRegister(ctx context.Context, sessionId, totpCode string) (userId int
 }
 
 func checkRegisterConflict(ctx context.Context, session registerSession) error {
-	exist, err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Email, session.Email).Exist()
-	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "使用者讀取失敗")
-	}
-	if exist {
-		return ErrEmailRegistered
+	if err := checkEmailAvailable(ctx, session.Email); err != nil {
+		return err
 	}
 	return checkUsernameAvailable(ctx, session.Username)
 }

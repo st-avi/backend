@@ -30,7 +30,8 @@ var (
 	ErrVerifyCodeWrong           = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤")
 	ErrVerifyCodeTooManyAttempts = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤次數過多，請重新取得驗證碼")
 	verifyCodeEmailContent       = map[consts.VerifyPurpose]struct{ title, description string }{
-		consts.VerifyPurposeRegister: {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！"},
+		consts.VerifyPurposeRegister:    {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！"},
+		consts.VerifyPurposeChangeEmail: {"Stavi 變更信箱驗證碼", "你正在將 Stavi 帳號的登入信箱變更為此信箱。"},
 	}
 )
 

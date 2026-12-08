@@ -52,6 +52,13 @@ var (
 						passkey.NewV1().FinishPasskeyRegistration,
 						passkey.NewV1().GetPasskeys,
 						passkey.NewV1().UpdatePasskey,
+						user.NewV1().BeginChangeEmail,
+						user.NewV1().DeleteUser,
+						user.NewV1().FinishChangeEmail,
+						user.NewV1().GetProfile,
+						user.NewV1().ResendChangeEmailCode,
+						user.NewV1().UpdatePassword,
+						user.NewV1().UpdateProfile,
 					)
 				})
 				group.Group("/admin", func(adminGroup *ghttp.RouterGroup) {
