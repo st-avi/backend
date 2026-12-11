@@ -10,7 +10,7 @@ import (
 )
 
 type FinishRegisterReq struct {
-	g.Meta    `path:"/user/register/finish" tags:"User" sm:"註冊步驟 2：設定 TOTP" dc:"驗證驗證器 App 顯示的 TOTP 後建立帳號並直接登入（設定 aToken / rToken cookie）；回傳的復原碼只會出現這一次" method:"post"`
+	g.Meta    `path:"/user/register/finish" tags:"User" sm:"註冊步驟 2：設定 TOTP" dc:"驗證驗證器 App 顯示的 TOTP 後建立帳號並直接登入（設定 aToken / rToken cookie）；回傳的復原碼只會出現這一次；成功後寄出歡迎信" method:"post"`
 	SessionId string `json:"session_id" v:"required" dc:"/user/register/begin 回傳的 session_id"`
 	Totp      string `json:"totp" v:"required|length:6,6" dc:"TOTP"`
 }

@@ -1,0 +1,20 @@
+{{define "preheader"}}你的 Stavi 帳號已建立完成，現在就可以開始使用。{{end}}
+
+{{define "content"}}
+<h1 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#18181b;">歡迎加入 Stavi，{{.Username}}！</h1>
+<p style="margin:0 0 24px;">你的帳號已建立完成，現在就可以開始使用 Stavi。</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5; border-radius:8px;">
+  <tr>
+    <td style="padding:16px 20px; font-size:14px; line-height:1.8; color:#3f3f46;">
+      <strong style="color:#18181b;">為了保護你的帳號，請記得：</strong><br>
+      &bull; 妥善保存註冊時取得的 {{.RecoveryCodeCount}} 組復原碼，驗證器遺失時需要用它登入，每組只能使用一次。<br>
+      &bull; 可以到帳號安全設定新增 Passkey，之後就能更快速、安全地登入。
+    </td>
+  </tr>
+</table>
+
+<p style="margin:24px 0 0; font-size:13px; color:#71717a;">
+  如果你沒有註冊 Stavi，可能是有人誤用了你的信箱，請與我們聯繫。
+</p>
+{{end}}

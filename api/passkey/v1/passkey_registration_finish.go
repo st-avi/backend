@@ -10,7 +10,7 @@ import (
 )
 
 type FinishPasskeyRegistrationReq struct {
-	g.Meta `path:"/passkey/register/finish" tags:"Passkey" sm:"完成註冊 Passkey" dc:"Request body 為瀏覽器 navigator.credentials.create() 回傳之 credential.toJSON() 的原始 JSON，不可再包一層" method:"post"`
+	g.Meta `path:"/passkey/register/finish" tags:"Passkey" sm:"完成註冊 Passkey" dc:"Request body 為瀏覽器 navigator.credentials.create() 回傳之 credential.toJSON() 的原始 JSON，不可再包一層；成功後寄出安全通知信" method:"post"`
 	AToken string `json:"aToken" in:"cookie" v:"required" dc:"存取用 Token"`
 	Name   string `json:"name" in:"query" v:"max-length:64" dc:"Passkey 名稱，未填寫時為預設名稱"`
 }

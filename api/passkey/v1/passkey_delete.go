@@ -10,7 +10,7 @@ import (
 )
 
 type DeletePasskeyReq struct {
-	g.Meta `path:"/passkey/{id}" tags:"Passkey" sm:"刪除 Passkey" dc:"僅能刪除自己的 Passkey；帳號需仍有密碼 + TOTP 作為備援登入方式" method:"delete"`
+	g.Meta `path:"/passkey/{id}" tags:"Passkey" sm:"刪除 Passkey" dc:"僅能刪除自己的 Passkey；帳號需仍有密碼 + TOTP 作為備援登入方式；成功後寄出安全通知信" method:"delete"`
 	AToken string `json:"aToken" in:"cookie" v:"required" dc:"存取用 Token"`
 	Id     int    `json:"id" in:"path" v:"required|min:1" dc:"Passkey ID"`
 }

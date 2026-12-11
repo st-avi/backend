@@ -28,6 +28,12 @@ func (c *ControllerV1) FinishRegister(ctx context.Context, req *v1.FinishRegiste
 		user.SetAuthCookies(r, aToken, rToken)
 	}
 
+	if u, getErr := user.GetUser(ctx, userId); getErr == nil {
+		user.SendWelcomeEmail(ctx, u.Email, u.Username)
+	} else {
+		g.Log().Error(ctx, "歡迎信寄送失敗（讀取使用者）: ", getErr)
+	}
+
 	return &v1.FinishRegisterRes{
 		RecoveryCodes: recoveryCodes,
 	}, nil

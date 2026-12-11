@@ -42,13 +42,14 @@ func normalizePasskeyName(name string) string {
 	return name
 }
 
-// savePasskey 新增 passkey 紀錄
-func savePasskey(ctx context.Context, userId int, credential *webauthn.Credential, name string) error {
-	_, err := dao.WebauthnCredentials.Ctx(ctx).Data(CredentialToDo(userId, credential, normalizePasskeyName(name))).Insert()
+// savePasskey 新增 passkey 紀錄，回傳實際儲存的名稱
+func savePasskey(ctx context.Context, userId int, credential *webauthn.Credential, name string) (string, error) {
+	name = normalizePasskeyName(name)
+	_, err := dao.WebauthnCredentials.Ctx(ctx).Data(CredentialToDo(userId, credential, name)).Insert()
 	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 儲存失敗")
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 儲存失敗")
 	}
-	return nil
+	return name, nil
 }
 
 // updatePasskeyAfterLogin 登入成功後更新簽章計數、旗標與最後使用時間
@@ -89,34 +90,47 @@ func RenamePasskey(ctx context.Context, userId, id int, name string) error {
 	return nil
 }
 
-// DeletePasskey 刪除 passkey，僅能刪除自己的。刪除前確認帳號仍有密碼 + TOTP 可作為備援登入方式
-func DeletePasskey(ctx context.Context, userId, id int) error {
+// DeletePasskey 刪除 passkey，僅能刪除自己的，回傳被刪除的 passkey 名稱
+func DeletePasskey(ctx context.Context, userId, id int) (string, error) {
 	var user entity.Users
 	err := dao.Users.Ctx(ctx).Where(dao.Users.Columns().Id, userId).Scan(&user)
 	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "使用者讀取失敗")
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "使用者讀取失敗")
 	}
 	if user.Id == 0 {
-		return gerror.NewCode(gcode.CodeNotFound, "使用者不存在")
+		return "", gerror.NewCode(gcode.CodeNotFound, "使用者不存在")
 	}
 	if user.Password == "" || user.TotpSecret == "" {
-		return gerror.NewCode(gcode.CodeBusinessValidationFailed, "帳號尚未設定密碼與 TOTP，無法刪除 Passkey")
+		return "", gerror.NewCode(gcode.CodeBusinessValidationFailed, "帳號尚未設定密碼與 TOTP，無法刪除 Passkey")
 	}
 
 	cols := dao.WebauthnCredentials.Columns()
+	// 先讀出名稱供通知信使用
+	var row entity.WebauthnCredentials
+	err = dao.WebauthnCredentials.Ctx(ctx).
+		Where(cols.Id, id).
+		Where(cols.UserId, userId).
+		Scan(&row)
+	if err != nil {
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 讀取失敗")
+	}
+	if row.Id == 0 {
+		return "", gerror.NewCode(gcode.CodeNotFound, "找不到 Passkey")
+	}
+
 	result, err := dao.WebauthnCredentials.Ctx(ctx).
 		Where(cols.Id, id).
 		Where(cols.UserId, userId).
 		Delete()
 	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 刪除失敗")
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 刪除失敗")
 	}
 	affected, err := result.RowsAffected()
 	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 刪除失敗")
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "Passkey 刪除失敗")
 	}
 	if affected == 0 {
-		return gerror.NewCode(gcode.CodeNotFound, "找不到 Passkey")
+		return "", gerror.NewCode(gcode.CodeNotFound, "找不到 Passkey")
 	}
-	return nil
+	return row.Name, nil
 }

@@ -1,0 +1,11 @@
+{{define "subject"}}歡迎加入 Stavi{{end}}
+
+{{define "content"}}歡迎加入 Stavi，{{.Username}}！
+
+你的帳號已建立完成，現在就可以開始使用 Stavi。
+
+為了保護你的帳號，請記得：
+- 妥善保存註冊時取得的 {{.RecoveryCodeCount}} 組復原碼，驗證器遺失時需要用它登入，每組只能使用一次。
+- 可以到帳號安全設定新增 Passkey，之後就能更快速、安全地登入。
+
+如果你沒有註冊 Stavi，可能是有人誤用了你的信箱，請與我們聯繫。{{end}}
