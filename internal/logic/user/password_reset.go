@@ -82,7 +82,7 @@ func SendPasswordResetCode(ctx context.Context, email, ip string) error {
 	}
 	// 背景寄送，讓帳號存在與否的回應時間一致
 	sendEmailAsync(ctx, "重設密碼驗證碼信", func() (utility.Email, error) {
-		return newVerifyCodeEmail(email, content.title, content.description, code)
+		return newVerifyCodeEmail(email, content, code)
 	})
 	return nil
 }

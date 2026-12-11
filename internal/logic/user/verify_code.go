@@ -24,15 +24,21 @@ const (
 	verifyCodeMaxAttempts = 5                // 同一組驗證碼最多可嘗試次數
 )
 
+type verifyCodeEmail struct {
+	title        string // 標題（同時用於信件主旨）
+	description  string // 驗證碼上方的說明
+	ignoreNotice string // 非本人操作時的說明（信件底部）
+}
+
 var (
 	ErrVerifyCodeTooFrequent     = gerror.NewCode(gcode.CodeSecurityReason, "驗證碼寄送過於頻繁，請稍後再試")
 	ErrVerifyCodeExpired         = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼已過期或不存在")
 	ErrVerifyCodeWrong           = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤")
 	ErrVerifyCodeTooManyAttempts = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤次數過多，請重新取得驗證碼")
-	verifyCodeEmailContent       = map[consts.VerifyPurpose]struct{ title, description string }{
-		consts.VerifyPurposeRegister:      {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！"},
-		consts.VerifyPurposeChangeEmail:   {"Stavi 變更信箱驗證碼", "你正在將 Stavi 帳號的登入信箱變更為此信箱。"},
-		consts.VerifyPurposeResetPassword: {"Stavi 重設密碼驗證碼", "你正在重設 Stavi 帳號的密碼，若非本人操作請忽略此信，並建議檢查信箱安全。"},
+	verifyCodeEmailContent       = map[consts.VerifyPurpose]verifyCodeEmail{
+		consts.VerifyPurposeRegister:      {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！", "如果這不是你本人的操作，請忽略這封信。"},
+		consts.VerifyPurposeChangeEmail:   {"Stavi 變更信箱驗證碼", "你正在將 Stavi 帳號的登入信箱變更為此信箱。", "如果這不是你本人的操作，請忽略這封信，你的信箱不會被做任何變更。"},
+		consts.VerifyPurposeResetPassword: {"Stavi 重設密碼驗證碼", "你正在重設 Stavi 帳號的密碼。", "如果這不是你本人的操作，請忽略這封信，你的密碼不會被變更。"},
 	}
 )
 
@@ -58,7 +64,7 @@ func SendVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email str
 		return err
 	}
 
-	mail, err := newVerifyCodeEmail(email, content.title, content.description, code)
+	mail, err := newVerifyCodeEmail(email, content, code)
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼信件產生失敗")
 	}
@@ -125,10 +131,11 @@ func issueVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email st
 }
 
 // newVerifyCodeEmail 組驗證碼信件
-func newVerifyCodeEmail(to, title, description, code string) (utility.Email, error) {
+func newVerifyCodeEmail(to string, content verifyCodeEmail, code string) (utility.Email, error) {
 	return utility.NewTemplateEmail(to, utility.EmailTemplateVerifyCode, g.Map{
-		"Title":         title,
-		"Description":   description,
+		"Title":         content.title,
+		"Description":   content.description,
+		"IgnoreNotice":  content.ignoreNotice,
 		"Code":          code,
 		"ExpireMinutes": int(VerifyCodeTTL.Minutes()),
 	})
