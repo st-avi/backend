@@ -2,6 +2,17 @@
   {
     "code": 0,
     "message": "OK",
-    "data": {}
+    "data": {
+      "used_recovery_code": false,
+      "recovery_codes_remaining": 10
+    }
+  },
+  {
+    "code": 0,
+    "message": "OK",
+    "data": {
+      "used_recovery_code": true,
+      "recovery_codes_remaining": 9
+    }
   }
 ]

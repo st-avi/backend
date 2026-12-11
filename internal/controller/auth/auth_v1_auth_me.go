@@ -30,10 +30,18 @@ func (c *ControllerV1) AuthMe(ctx context.Context, req *v1.AuthMeReq) (res *v1.A
 		return nil, gerror.NewCode(gcode.CodeInternalError)
 	}
 
+	remaining, err := userLogic.CountRemainingRecoveryCodes(ctx, user.Id)
+	if err != nil {
+		g.Log().Error(ctx, err)
+		r.Response.Status = http.StatusInternalServerError
+		return nil, gerror.NewCode(gcode.CodeInternalError)
+	}
+
 	return &v1.AuthMeRes{
-		Username: user.Username,
-		Email:    user.Email,
-		Role:     consts.Role(user.RoleId).String(),
-		Avatar:   utility.S3FileUrl(user.Avatar),
+		Username:               user.Username,
+		Email:                  user.Email,
+		Role:                   consts.Role(user.RoleId).String(),
+		Avatar:                 utility.S3FileUrl(user.Avatar),
+		RecoveryCodesRemaining: remaining,
 	}, nil
 }

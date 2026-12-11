@@ -6,7 +6,8 @@
       "username": "Smallten",
       "email": "",
       "role": "user",
-      "avatar": ""
+      "avatar": "",
+      "recovery_codes_remaining": 10
     }
   }
 ]

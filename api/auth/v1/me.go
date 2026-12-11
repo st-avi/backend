@@ -15,11 +15,12 @@ type AuthMeReq struct {
 }
 
 type AuthMeRes struct {
-	g.Meta   `status:"200" resEg:"api/example/auth/v1/me.json"`
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Role     string `json:"role"`
-	Avatar   string `json:"avatar"`
+	g.Meta                 `status:"200" resEg:"api/example/auth/v1/me.json"`
+	Username               string `json:"username"`
+	Email                  string `json:"email"`
+	Role                   string `json:"role"`
+	Avatar                 string `json:"avatar"`
+	RecoveryCodesRemaining int    `json:"recovery_codes_remaining" dc:"剩餘未使用的復原碼數量"`
 }
 
 func (r AuthMeRes) EnhanceResponseStatus() (resList map[int]goai.EnhancedStatusType) {

@@ -8,7 +8,7 @@ import (
 
 const (
 	RecoveryCodeCount    = 10                                // 每次產生的復原碼數量
-	recoveryCodeLen      = 8                                 // 不含分隔線的長度，顯示為 xxxx-xxxx
+	RecoveryCodeLen      = 8                                 // 不含分隔線的長度，顯示為 xxxx-xxxx
 	recoveryCodeAlphabet = "23456789abcdefghjkmnpqrstuvwxyz" // 排除容易混淆的 0/o、1/l/i
 )
 
@@ -21,7 +21,7 @@ func GenRecoveryCodes() (codes, hashes []string, err error) {
 	alphabetLen := big.NewInt(int64(len(recoveryCodeAlphabet)))
 	for len(codes) < RecoveryCodeCount {
 		var b strings.Builder
-		for range recoveryCodeLen {
+		for range RecoveryCodeLen {
 			n, err := rand.Int(rand.Reader, alphabetLen)
 			if err != nil {
 				return nil, nil, err
@@ -38,7 +38,7 @@ func GenRecoveryCodes() (codes, hashes []string, err error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		codes = append(codes, raw[:recoveryCodeLen/2]+"-"+raw[recoveryCodeLen/2:])
+		codes = append(codes, raw[:RecoveryCodeLen/2]+"-"+raw[RecoveryCodeLen/2:])
 		hashes = append(hashes, hash)
 	}
 	return codes, hashes, nil
