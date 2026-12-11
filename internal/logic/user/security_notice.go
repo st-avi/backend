@@ -20,6 +20,8 @@ const (
 	SecurityNoticeWarnDefault        SecurityNoticeWarning = "你的帳號可能已遭他人使用，請立即登入 Stavi 修改密碼，並檢查帳號設定與 Passkey；若已無法登入，請盡快與我們聯繫。"
 	SecurityNoticeWarnEmailChanged   SecurityNoticeWarning = "你的帳號可能已遭他人使用，且已無法再用這個信箱登入，請盡快與我們聯繫。"
 	SecurityNoticeWarnAccountDeleted SecurityNoticeWarning = "你的帳號可能已遭他人刪除，請盡快與我們聯繫。"
+	SecurityNoticeWarnTotpReset      SecurityNoticeWarning = "你的帳號可能已遭他人使用，原本的驗證器與復原碼皆已失效，請盡快與我們聯繫。"
+	SecurityNoticeWarnRecoveryCode   SecurityNoticeWarning = "你的帳號密碼與復原碼可能已外洩，請立即登入 Stavi 修改密碼並重新設定驗證器（舊復原碼會全部失效），同時檢查帳號設定與 Passkey；若已無法登入，請盡快與我們聯繫。"
 )
 
 // SendSecurityNotice 在背景寄出安全通知信（例如密碼已變更、登入信箱已變更）

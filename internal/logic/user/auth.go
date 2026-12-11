@@ -25,8 +25,9 @@ var (
 type LoginResult struct {
 	AToken                 string
 	RToken                 string
-	UsedRecoveryCode       bool // 是否使用復原碼登入
-	RecoveryCodesRemaining int  // 登入後剩餘未使用的復原碼數量
+	Email                  string // 使用者信箱（寄安全通知信用）
+	UsedRecoveryCode       bool   // 是否使用復原碼登入
+	RecoveryCodesRemaining int    // 登入後剩餘未使用的復原碼數量
 }
 
 // Login 帳密 +（TOTP 或復原碼）登入
@@ -86,6 +87,7 @@ func Login(ctx context.Context, email, password, totp, recoveryCode, ip string) 
 	return &LoginResult{
 		AToken:                 aToken,
 		RToken:                 rToken,
+		Email:                  user.Email,
 		UsedRecoveryCode:       useRecoveryCode,
 		RecoveryCodesRemaining: remaining,
 	}, nil

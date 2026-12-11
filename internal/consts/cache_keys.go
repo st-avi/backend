@@ -12,6 +12,8 @@ const (
 	CacheAuthRevokedBefore  = "auth:revoked_before:"  // 此時間戳（秒）之前簽發的 aToken 一律無效（+ userId）
 	CacheReauthAttempts     = "reauth:attempts:"      // 重新驗證失敗次數（+ userId）
 	CacheEmailChange        = "email_change:"         // 變更信箱流程中待驗證的新信箱（+ userId）
+	CacheTotpReset          = "totp_reset:"           // 重設驗證器流程中待驗證的新 TOTP secret（已加密，+ userId）
+	CacheTotpResetAttempts  = "totp_reset:attempts:"  // 重設驗證器 TOTP 嘗試次數（+ userId）
 	CacheLoginAttemptsEmail = "login:attempts:email:" // 登入失敗次數（+ 正規化後的 email）
 	CacheLoginAttemptsIp    = "login:attempts:ip:"    // 登入失敗次數（+ client IP）
 

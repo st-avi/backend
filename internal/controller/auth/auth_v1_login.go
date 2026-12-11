@@ -4,6 +4,7 @@ import (
 	v1 "backend/api/auth/v1"
 	"backend/internal/logic/user"
 	"context"
+	"fmt"
 	"net/http"
 
 	"github.com/gogf/gf/v2/errors/gcode"
@@ -41,6 +42,12 @@ func (c *ControllerV1) Login(ctx context.Context, req *v1.LoginReq) (res *v1.Log
 	}
 
 	user.SetAuthCookies(r, result.AToken, result.RToken)
+
+	if result.UsedRecoveryCode {
+		user.SendSecurityNotice(ctx, result.Email, "已使用復原碼登入",
+			fmt.Sprintf("你的 Stavi 帳號剛剛使用一組復原碼登入，該組復原碼已失效，目前剩餘 %d 組未使用的復原碼。若驗證器已遺失，請登入後到帳號安全設定重新設定驗證器，即可換發新的復原碼。", result.RecoveryCodesRemaining),
+			user.SecurityNoticeWarnRecoveryCode, r.GetClientIp())
+	}
 
 	return &v1.LoginRes{
 		UsedRecoveryCode:       result.UsedRecoveryCode,

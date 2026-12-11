@@ -20,6 +20,8 @@ type IUserV1 interface {
 	UpdateProfile(ctx context.Context, req *v1.UpdateProfileReq) (res *v1.UpdateProfileRes, err error)
 	BeginRegister(ctx context.Context, req *v1.BeginRegisterReq) (res *v1.BeginRegisterRes, err error)
 	FinishRegister(ctx context.Context, req *v1.FinishRegisterReq) (res *v1.FinishRegisterRes, err error)
+	BeginResetTotp(ctx context.Context, req *v1.BeginResetTotpReq) (res *v1.BeginResetTotpRes, err error)
+	FinishResetTotp(ctx context.Context, req *v1.FinishResetTotpReq) (res *v1.FinishResetTotpRes, err error)
 	SendRegisterVerifyCode(ctx context.Context, req *v1.SendRegisterVerifyCodeReq) (res *v1.SendRegisterVerifyCodeRes, err error)
 	GetUsers(ctx context.Context, req *v1.GetUsersReq) (res *v1.GetUsersRes, err error)
 }
