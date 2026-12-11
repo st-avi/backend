@@ -22,6 +22,7 @@ const (
 	SecurityNoticeWarnAccountDeleted SecurityNoticeWarning = "你的帳號可能已遭他人刪除，請盡快與我們聯繫。"
 	SecurityNoticeWarnTotpReset      SecurityNoticeWarning = "你的帳號可能已遭他人使用，原本的驗證器與復原碼皆已失效，請盡快與我們聯繫。"
 	SecurityNoticeWarnRecoveryCode   SecurityNoticeWarning = "你的帳號密碼與復原碼可能已外洩，請立即登入 Stavi 修改密碼並重新設定驗證器（舊復原碼會全部失效），同時檢查帳號設定與 Passkey；若已無法登入，請盡快與我們聯繫。"
+	SecurityNoticeWarnPasswordReset  SecurityNoticeWarning = "若這不是你本人的操作，代表你的信箱可能已遭他人使用。由於登入仍需驗證器，對方無法僅憑新密碼登入你的帳號；請立即確認信箱安全，並透過「忘記密碼」重新設定密碼。"
 	SecurityNoticeWarnPasskeyAdded   SecurityNoticeWarning = "他人可能已能用這組 Passkey 登入你的帳號，請立即登入 Stavi 刪除這組 Passkey 並修改密碼，同時檢查帳號設定與其他 Passkey；若已無法登入，請盡快與我們聯繫。"
 )
 

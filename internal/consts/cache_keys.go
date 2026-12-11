@@ -16,6 +16,7 @@ const (
 	CacheTotpResetAttempts  = "totp_reset:attempts:"  // 重設驗證器 TOTP 嘗試次數（+ userId）
 	CacheLoginAttemptsEmail = "login:attempts:email:" // 登入失敗次數（+ 正規化後的 email）
 	CacheLoginAttemptsIp    = "login:attempts:ip:"    // 登入失敗次數（+ client IP）
+	CachePasswordResetIp    = "password_reset:ip:"    // 同一 IP 寄送重設密碼驗證碼次數（+ client IP）
 
 	CacheArticleList10     = "article:list:10"    // 首頁最新 10 篇文章
 	CacheArticleListALL    = "article:list:all"   // 文章頁面

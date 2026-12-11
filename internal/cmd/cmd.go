@@ -36,6 +36,8 @@ var (
 					article.NewV1().SearchArticles,
 					auth.NewV1().Login,
 					auth.NewV1().Refresh,
+					auth.NewV1().ResetPassword,
+					auth.NewV1().SendPasswordResetCode,
 					passkey.NewV1().BeginPasskeyLogin,
 					passkey.NewV1().FinishPasskeyLogin,
 					user.NewV1().BeginRegister,

@@ -30,8 +30,9 @@ var (
 	ErrVerifyCodeWrong           = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤")
 	ErrVerifyCodeTooManyAttempts = gerror.NewCode(gcode.CodeValidationFailed, "Email 驗證碼錯誤次數過多，請重新取得驗證碼")
 	verifyCodeEmailContent       = map[consts.VerifyPurpose]struct{ title, description string }{
-		consts.VerifyPurposeRegister:    {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！"},
-		consts.VerifyPurposeChangeEmail: {"Stavi 變更信箱驗證碼", "你正在將 Stavi 帳號的登入信箱變更為此信箱。"},
+		consts.VerifyPurposeRegister:      {"Stavi 註冊驗證碼", "感謝你註冊 Stavi！"},
+		consts.VerifyPurposeChangeEmail:   {"Stavi 變更信箱驗證碼", "你正在將 Stavi 帳號的登入信箱變更為此信箱。"},
+		consts.VerifyPurposeResetPassword: {"Stavi 重設密碼驗證碼", "你正在重設 Stavi 帳號的密碼，若非本人操作請忽略此信，並建議檢查信箱安全。"},
 	}
 )
 
@@ -48,9 +49,32 @@ func SendVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email str
 	}
 	email = utility.NormalizeEmail(email)
 
+	if err := checkVerifyCodeSendLimit(ctx, purpose, email); err != nil {
+		return err
+	}
+
+	code, err := issueVerifyCode(ctx, purpose, email)
+	if err != nil {
+		return err
+	}
+
+	mail, err := newVerifyCodeEmail(email, content.title, content.description, code)
+	if err != nil {
+		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼信件產生失敗")
+	}
+	if err = utility.SendEmail(ctx, mail); err != nil {
+		// 寄送失敗時解除冷卻，讓使用者可以馬上重試
+		if _, delErr := g.Redis().Del(ctx, verifyCodeKey(purpose, "cooldown", email)); delErr != nil {
+			g.Log().Error(ctx, "解除驗證碼冷卻失敗: ", delErr)
+		}
+		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼信件寄送失敗")
+	}
+	return nil
+}
+
+// checkVerifyCodeSendLimit 檢查並記錄同一信箱的寄送冷卻與區間內寄送次數
+func checkVerifyCodeSendLimit(ctx context.Context, purpose consts.VerifyPurpose, email string) error {
 	var (
-		codeKey     = verifyCodeKey(purpose, "code", email)
-		attemptsKey = verifyCodeKey(purpose, "attempts", email)
 		cooldownKey = verifyCodeKey(purpose, "cooldown", email)
 		sendsKey    = verifyCodeKey(purpose, "sends", email)
 	)
@@ -68,7 +92,7 @@ func SendVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email str
 		return ErrVerifyCodeTooFrequent
 	}
 
-	// 區間內寄送次數上限，避免信箱被灌信
+	// 區間內寄送次數上限
 	sends, err := g.Redis().Incr(ctx, sendsKey)
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼寄送次數更新失敗")
@@ -81,36 +105,33 @@ func SendVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email str
 	if sends > verifyCodeMaxSends {
 		return ErrVerifyCodeTooFrequent
 	}
+	return nil
+}
 
+// issueVerifyCode 產生新驗證碼並存入 Redis（覆蓋舊碼），同時重設嘗試次數
+func issueVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email string) (string, error) {
 	code, err := genVerifyCode()
 	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼產生失敗")
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼產生失敗")
 	}
-	if err = g.Redis().SetEX(ctx, codeKey, code, int64(VerifyCodeTTL.Seconds())); err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼儲存失敗")
+	if err = g.Redis().SetEX(ctx, verifyCodeKey(purpose, "code", email), code, int64(VerifyCodeTTL.Seconds())); err != nil {
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼儲存失敗")
 	}
 	// 新驗證碼重新計算嘗試次數
-	if _, err = g.Redis().Del(ctx, attemptsKey); err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼嘗試次數重設失敗")
+	if _, err = g.Redis().Del(ctx, verifyCodeKey(purpose, "attempts", email)); err != nil {
+		return "", gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼嘗試次數重設失敗")
 	}
+	return code, nil
+}
 
-	mail, err := utility.NewTemplateEmail(email, utility.EmailTemplateVerifyCode, g.Map{
-		"Title":         content.title,
-		"Description":   content.description,
+// newVerifyCodeEmail 組驗證碼信件
+func newVerifyCodeEmail(to, title, description, code string) (utility.Email, error) {
+	return utility.NewTemplateEmail(to, utility.EmailTemplateVerifyCode, g.Map{
+		"Title":         title,
+		"Description":   description,
 		"Code":          code,
 		"ExpireMinutes": int(VerifyCodeTTL.Minutes()),
 	})
-	if err != nil {
-		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼信件產生失敗")
-	}
-	if err = utility.SendEmail(ctx, mail); err != nil {
-		// 寄送失敗時解除冷卻，讓使用者可以馬上重試
-		if _, delErr := g.Redis().Del(ctx, cooldownKey); delErr != nil {
-			g.Log().Error(ctx, "解除驗證碼冷卻失敗: ", delErr)
-		}
-		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼信件寄送失敗")
-	}
-	return nil
 }
 
 // CheckVerifyCode 檢查驗證碼，錯誤次數達上限時驗證碼直接失效
