@@ -3,8 +3,16 @@ name: cd
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 部署環境
+        type: choice
+        options: [ prod, dev ]
+        default: prod
 
 env:
+  DEPLOY_ENV: ${{ inputs.environment || 'dev' }}
   GO_VERSION: '1.27.3'
 
 jobs:
@@ -13,6 +21,7 @@ jobs:
 
   deploy:
     needs: lint
+    environment: ${{ inputs.environment || 'dev' }}
     runs-on: ubuntu-26.04
 
     steps:
@@ -41,12 +50,12 @@ jobs:
           context: .
           file: manifest/docker/Dockerfile
           load: true
-          tags: backend:dev
+          tags: backend:${{ env.DEPLOY_ENV }}
           platforms: linux/amd64
 
       - name: Save docker image
         run: |
-          docker save backend:dev -o ./backend-dev.tar
+          docker save backend:${{ env.DEPLOY_ENV }} -o ./backend-${{ env.DEPLOY_ENV }}.tar
 
       - name: Upload image to Server
         uses: appleboy/scp-action@v1
@@ -56,7 +65,7 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
-          source: "./backend-dev.tar,./api/example"
+          source: ${{ env.DEPLOY_ENV == 'dev' && './backend-dev.tar,./api/example' || './backend-prod.tar' }}
           target: ${{ secrets.TARGET_PATH }}
 
       - name: Deploy to Server
@@ -69,8 +78,6 @@ jobs:
           passphrase: ${{ secrets.PASSPHRASE }}
           script: |
             cd ${{ secrets.TARGET_PATH }}
-            [[ -f compose.yaml ]] && docker compose down
-            docker system prune -f
-            docker rmi backend:dev || true
-            docker load -i ./backend-dev.tar
-            docker compose up -d
+            docker load -i ./backend-${{ env.DEPLOY_ENV }}.tar
+            docker compose up -d --remove-orphans
+            docker image prune -f
