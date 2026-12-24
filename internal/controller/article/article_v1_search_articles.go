@@ -16,8 +16,6 @@ import (
 
 const searchMaxKeywords = 5
 
-var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
-
 func (c *ControllerV1) SearchArticles(ctx context.Context, req *v1.SearchArticlesReq) (res *v1.SearchArticlesRes, err error) {
 	r := ghttp.RequestFromCtx(ctx)
 
@@ -28,7 +26,7 @@ func (c *ControllerV1) SearchArticles(ctx context.Context, req *v1.SearchArticle
 			continue
 		}
 		seen[kw] = struct{}{}
-		patterns = append(patterns, "%"+likeEscaper.Replace(kw)+"%")
+		patterns = append(patterns, utility.LikeContains(kw))
 		if len(patterns) == searchMaxKeywords {
 			break
 		}

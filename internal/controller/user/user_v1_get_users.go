@@ -5,38 +5,54 @@ import (
 	"backend/internal/consts"
 	"backend/internal/dao"
 	"backend/internal/model/entity"
+	"backend/utility"
 	"context"
 	"net/http"
+	"strings"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 )
 
 func (c *ControllerV1) GetUsers(ctx context.Context, req *v1.GetUsersReq) (res *v1.GetUsersRes, err error) {
 	r := ghttp.RequestFromCtx(ctx)
 
-	var users []entity.Users
-	err = dao.Users.Ctx(ctx).Scan(&users)
-	if err != nil {
-		r.Response.Status = http.StatusInternalServerError
-		return nil, gerror.NewCode(gcode.CodeInternalError, "取得使用者資料失敗")
+	cols := dao.Users.Columns()
+	m := dao.Users.Ctx(ctx)
+	if keyword := strings.TrimSpace(req.Keyword); keyword != "" {
+		pattern := utility.LikeContains(keyword)
+		m = m.Where("(username ILIKE ? OR email ILIKE ?)", pattern, pattern)
 	}
 
-	resUsers := make([]v1.GetUsersResUser, 0)
+	var (
+		users []entity.Users
+		total int
+	)
+	err = m.OrderDesc(cols.Id).Page(req.Page, req.Size).ScanAndCount(&users, &total, false)
+	if err != nil {
+		g.Log().Error(ctx, "取得使用者列表失敗: ", err)
+		r.Response.Status = http.StatusInternalServerError
+		return nil, gerror.NewCode(gcode.CodeInternalError, "取得使用者列表失敗")
+	}
+
+	list := make([]v1.GetUsersData, 0, len(users))
 	for _, user := range users {
-		resUsers = append(resUsers, v1.GetUsersResUser{
+		list = append(list, v1.GetUsersData{
 			Id:           user.Id,
 			Username:     user.Username,
 			Email:        user.Email,
 			PhoneCountry: user.PhoneCountry,
 			PhoneNumber:  user.PhoneNumber,
 			Role:         consts.Role(user.RoleId).String(),
-			Avatar:       user.Avatar,
+			Avatar:       utility.S3FileUrl(user.Avatar),
+			CreatedAt:    user.CreatedAt,
 		})
 	}
 
 	return &v1.GetUsersRes{
-		Users: resUsers,
+		List:  list,
+		Total: total,
 	}, nil
 }
