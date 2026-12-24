@@ -101,16 +101,9 @@ func verifyReauth(ctx context.Context, userId int, password string, wrongErr err
 	return &user, nil
 }
 
-// recordReauthFailure 失敗次數 +1，第一次失敗時設定 15 分鐘 TTL
+// recordReauthFailure 失敗次數 +1
 func recordReauthFailure(ctx context.Context, key string) {
-	n, err := g.Redis().Incr(ctx, key)
-	if err != nil {
+	if _, err := incrWithTTL(ctx, key, reauthAttemptsWindow); err != nil {
 		g.Log().Error(ctx, "重新驗證次數更新失敗: ", err)
-		return
-	}
-	if n == 1 {
-		if _, err = g.Redis().Expire(ctx, key, int64(reauthAttemptsWindow.Seconds())); err != nil {
-			g.Log().Error(ctx, "重新驗證次數設定 TTL 失敗: ", err)
-		}
 	}
 }

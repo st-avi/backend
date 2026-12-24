@@ -40,14 +40,9 @@ func checkPasswordResetIpLimit(ctx context.Context, ip string) error {
 		return nil
 	}
 	key := consts.CachePasswordResetIp + ip
-	n, err := g.Redis().Incr(ctx, key)
+	n, err := incrWithTTL(ctx, key, passwordResetIpWindow)
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "重設密碼寄送次數更新失敗")
-	}
-	if n == 1 {
-		if _, err = g.Redis().Expire(ctx, key, int64(passwordResetIpWindow.Seconds())); err != nil {
-			return gerror.WrapCode(gcode.CodeInternalError, err, "重設密碼寄送次數設定失敗")
-		}
 	}
 	if n > passwordResetIpMaxSends {
 		return ErrVerifyCodeTooFrequent

@@ -99,14 +99,9 @@ func checkVerifyCodeSendLimit(ctx context.Context, purpose consts.VerifyPurpose,
 	}
 
 	// 區間內寄送次數上限
-	sends, err := g.Redis().Incr(ctx, sendsKey)
+	sends, err := incrWithTTL(ctx, sendsKey, verifyCodeSendWindow)
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼寄送次數更新失敗")
-	}
-	if sends == 1 {
-		if _, err = g.Redis().Expire(ctx, sendsKey, int64(verifyCodeSendWindow.Seconds())); err != nil {
-			return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼寄送次數設定失敗")
-		}
 	}
 	if sends > verifyCodeMaxSends {
 		return ErrVerifyCodeTooFrequent
@@ -155,14 +150,9 @@ func CheckVerifyCode(ctx context.Context, purpose consts.VerifyPurpose, email, c
 		return ErrVerifyCodeExpired
 	}
 
-	attempts, err := g.Redis().Incr(ctx, attemptsKey)
+	attempts, err := incrWithTTL(ctx, attemptsKey, VerifyCodeTTL)
 	if err != nil {
 		return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼嘗試次數更新失敗")
-	}
-	if attempts == 1 {
-		if _, err = g.Redis().Expire(ctx, attemptsKey, int64(VerifyCodeTTL.Seconds())); err != nil {
-			return gerror.WrapCode(gcode.CodeInternalError, err, "驗證碼嘗試次數設定失敗")
-		}
 	}
 	if attempts > verifyCodeMaxAttempts {
 		ClearVerifyCode(ctx, purpose, email)

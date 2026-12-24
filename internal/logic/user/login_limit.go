@@ -51,9 +51,9 @@ func checkLoginLocked(ctx context.Context, email, ip string) error {
 
 // recordLoginFailure email 與 IP 的失敗次數各 +1
 func recordLoginFailure(ctx context.Context, email, ip string) {
-	incrWithTTL(ctx, loginAttemptsEmailKey(email))
+	incrLoginAttempts(ctx, loginAttemptsEmailKey(email))
 	if ip != "" {
-		incrWithTTL(ctx, loginAttemptsIpKey(ip))
+		incrLoginAttempts(ctx, loginAttemptsIpKey(ip))
 	}
 }
 
@@ -64,16 +64,9 @@ func clearLoginFailures(ctx context.Context, email string) {
 	}
 }
 
-// incrWithTTL 計數 +1，第一次時設定 TTL
-func incrWithTTL(ctx context.Context, key string) {
-	n, err := g.Redis().Incr(ctx, key)
-	if err != nil {
+// incrLoginAttempts 登入失敗次數 +1，失敗時只記 log
+func incrLoginAttempts(ctx context.Context, key string) {
+	if _, err := incrWithTTL(ctx, key, loginAttemptsWindow); err != nil {
 		g.Log().Error(ctx, "登入失敗次數更新失敗: ", err)
-		return
-	}
-	if n == 1 {
-		if _, err = g.Redis().Expire(ctx, key, int64(loginAttemptsWindow.Seconds())); err != nil {
-			g.Log().Error(ctx, "登入失敗次數設定 TTL 失敗: ", err)
-		}
 	}
 }

@@ -14,8 +14,8 @@ import (
 )
 
 const (
-	rTokenTTLSeconds        = int64(7 * 24 * time.Hour / time.Second) // rToken 白名單 / 使用者 JTI 集合 TTL（等於 rToken 壽命）
-	revokedBeforeTTLSeconds = int64(2 * time.Hour / time.Second)      // revoked_before TTL（等於 aToken JWT 最長壽命）
+	accessTokenTTL  = time.Hour          // aToken 有效時間（JWT、cookie、revoked_before 共用）
+	refreshTokenTTL = 7 * 24 * time.Hour // rToken 有效時間（JWT、cookie、白名單、使用者 JTI 集合共用）
 )
 
 // SetCacheAuthRTokenJTI 將 rToken 的 JTI 加入白名單，並記錄到該使用者的 JTI 集合（每次寫入都把集合 TTL 延長到 7 天）
@@ -28,7 +28,7 @@ func SetCacheAuthRTokenJTI(ctx context.Context, rToken string) error {
 		g.Map{
 			"uid": rClaims.Subject,
 		},
-		rTokenTTLSeconds,
+		int64(refreshTokenTTL.Seconds()),
 	)
 	if err != nil {
 		return err
@@ -37,7 +37,7 @@ func SetCacheAuthRTokenJTI(ctx context.Context, rToken string) error {
 	if _, err = g.Redis().SAdd(ctx, setKey, rClaims.ID); err != nil {
 		return err
 	}
-	_, err = g.Redis().Expire(ctx, setKey, rTokenTTLSeconds)
+	_, err = g.Redis().Expire(ctx, setKey, int64(refreshTokenTTL.Seconds()))
 	return err
 }
 
@@ -55,8 +55,9 @@ func RevokeUserSessions(ctx context.Context, userId int, exceptJti string) error
 	uid := strconv.Itoa(userId)
 	setKey := consts.CacheAuthUserRTokens + uid
 
+	// revoked_before 的 TTL 不可短於 aToken 壽命，否則已撤銷的 aToken 會重新生效
 	// 先寫 revoked_before，再刪 JTI：即使後續步驟失敗，aToken 也已經失效
-	err := g.Redis().SetEX(ctx, consts.CacheAuthRevokedBefore+uid, time.Now().Unix(), revokedBeforeTTLSeconds)
+	err := g.Redis().SetEX(ctx, consts.CacheAuthRevokedBefore+uid, time.Now().Unix(), int64(accessTokenTTL.Seconds()))
 	if err != nil {
 		return err
 	}

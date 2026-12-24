@@ -159,14 +159,9 @@ func FinishRegister(ctx context.Context, sessionId, totpCode string) (userId int
 	}
 
 	// TOTP 嘗試次數上限
-	attempts, err := g.Redis().Incr(ctx, attemptsKey)
+	attempts, err := incrWithTTL(ctx, attemptsKey, RegisterSessionTTL)
 	if err != nil {
 		return 0, nil, gerror.WrapCode(gcode.CodeInternalError, err, "TOTP 嘗試次數更新失敗")
-	}
-	if attempts == 1 {
-		if _, err = g.Redis().Expire(ctx, attemptsKey, int64(RegisterSessionTTL.Seconds())); err != nil {
-			return 0, nil, gerror.WrapCode(gcode.CodeInternalError, err, "TOTP 嘗試次數設定失敗")
-		}
 	}
 	if attempts > registerTotpMaxAttempts {
 		clearRegisterSession(ctx, sessionId)

@@ -9,7 +9,6 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
-	"time"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -94,8 +93,8 @@ func Login(ctx context.Context, email, password, totp, recoveryCode, ip string) 
 }
 
 func GenAuthToken(userId int) (aToken, rToken string, err error) {
-	aToken, aErr := utility.GenToken(userId, utility.JwtPurposeAccess, time.Hour*2)
-	rToken, rErr := utility.GenToken(userId, utility.JwtPurposeRefresh, time.Hour*24*7)
+	aToken, aErr := utility.GenToken(userId, utility.JwtPurposeAccess, accessTokenTTL)
+	rToken, rErr := utility.GenToken(userId, utility.JwtPurposeRefresh, refreshTokenTTL)
 	if aErr != nil || rErr != nil {
 		return "", "", gerror.NewCode(gcode.CodeInternalError, "Token 生成失敗")
 	}
@@ -113,12 +112,12 @@ func IsAdmin(ctx context.Context, userId int) (isAdmin bool, err error) {
 }
 
 func SetAuthCookies(r *ghttp.Request, aToken, rToken string) {
-	r.Cookie.SetCookie("aToken", aToken, utility.JwtDomain, "/", 1*time.Hour, ghttp.CookieOptions{
+	r.Cookie.SetCookie("aToken", aToken, utility.JwtDomain, "/", accessTokenTTL, ghttp.CookieOptions{
 		SameSite: http.SameSiteStrictMode,
 		Secure:   true,
 		HttpOnly: true,
 	})
-	r.Cookie.SetCookie("rToken", rToken, utility.JwtDomain, "/", 7*24*time.Hour, ghttp.CookieOptions{
+	r.Cookie.SetCookie("rToken", rToken, utility.JwtDomain, "/", refreshTokenTTL, ghttp.CookieOptions{
 		SameSite: http.SameSiteStrictMode,
 		Secure:   true,
 		HttpOnly: true,

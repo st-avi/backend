@@ -75,14 +75,9 @@ func FinishResetTotp(ctx context.Context, userId int, totpCode string) (recovery
 	encryptedSecret := value.String()
 
 	// TOTP 嘗試次數上限，超過即作廢流程，需重新驗證
-	attempts, err := g.Redis().Incr(ctx, attemptsKey)
+	attempts, err := incrWithTTL(ctx, attemptsKey, TotpResetTTL)
 	if err != nil {
 		return nil, gerror.WrapCode(gcode.CodeInternalError, err, "TOTP 嘗試次數更新失敗")
-	}
-	if attempts == 1 {
-		if _, err = g.Redis().Expire(ctx, attemptsKey, int64(TotpResetTTL.Seconds())); err != nil {
-			return nil, gerror.WrapCode(gcode.CodeInternalError, err, "TOTP 嘗試次數設定失敗")
-		}
 	}
 	if attempts > totpResetTotpMaxAttempts {
 		clearTotpReset(ctx, userId)
